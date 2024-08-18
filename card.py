@@ -49,4 +49,8 @@ class Card:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        self.color = color
+        self.label = label 
+    
+    def __str__(self) -> str:
+        return f'{self.color},{self.label}'

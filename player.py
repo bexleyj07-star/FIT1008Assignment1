@@ -1,5 +1,6 @@
 from card import Card
 from constants import Constants
+from data_structures.array_sorted_list import ArraySortedList
 
 
 class Player:
@@ -21,7 +22,9 @@ class Player:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        self.name = name 
+        self.position = position
+        self.hand = ArraySortedList()
 
     def add_card(self, card: Card) -> None:
         """
@@ -37,7 +40,7 @@ class Player:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        self.hand.add(card)
 
     def play_card(self, index: int) -> Card:
         """
@@ -53,7 +56,9 @@ class Player:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        item = self.hand.__getitem__(index)
+        self.hand.delete_at_index(index)
+        return item 
 
     def __len__(self) -> int:
         """
@@ -69,7 +74,8 @@ class Player:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        item = self.hand.__len__()
+        return item
 
     def __getitem__(self, index: int) -> Card:
         """
@@ -85,4 +91,5 @@ class Player:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        item = self.hand.__getitem__(index)
+        return item
