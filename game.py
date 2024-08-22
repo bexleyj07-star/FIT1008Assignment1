@@ -137,7 +137,11 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        randomcolor = CardColor(RandomGen.randint(0,3))
+        self.current_color = randomcolor
+        if card.label == CardLabel.DRAW_FOUR:
+            for _ in range(4):
+                self.draw_card(self.next_player(),False)
 
     def play_reverse(self) -> None:
         """
@@ -153,7 +157,11 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        reversestack = ArrayStack(Constants.MAX_PLAYERS)
+        for _ in range(self.players.__len__()):
+            reversestack.push(self.players.serve())
+        for _ in range(reversestack.__len__()):
+            self.players.append(reversestack.pop())
 
     def play_skip(self) -> None:
         """
@@ -169,7 +177,8 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        tempholder = self.players.serve()
+        self.players.append(tempholder)
 
     def draw_card(self, player: Player, playing: bool) -> Card | None:
         """
@@ -186,7 +195,13 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        drawedcard = self.draw_pile.pop()
+        if playing == True:
+            if drawedcard.color == self.current_color or drawedcard.color == {CardColor.CRAZY}:
+                return drawedcard
+        else:
+            player.add_card(drawedcard)
+            return None
 
     def next_player(self) -> Player:
         """
@@ -202,7 +217,9 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        
+        nextplayer = self.players.peek()
+        return nextplayer
 
     def play_game(self) -> Player:
         """
