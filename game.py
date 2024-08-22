@@ -3,6 +3,9 @@ from player import Player
 from card import CardColor, CardLabel, Card
 from random_gen import RandomGen
 from constants import Constants
+from data_structures.stack_adt import ArrayStack
+from data_structures.queue_adt import CircularQueue
+from data_structures.array_sorted_list import ArraySortedList
 
 
 class Game:
@@ -23,7 +26,12 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        self.players = CircularQueue(Constants.MAX_PLAYERS)
+        self.draw_pile = ArrayStack(Constants.DECK_SIZE)
+        self.discard_pile = CircularQueue(Constants.DECK_SIZE)
+        self.current_player = None
+        self.current_color = None
+        self.current_label = None
 
     def generate_cards(self) -> ArrayR[Card]:
         """
@@ -86,7 +94,34 @@ class Game:
             Best Case Complexity:
             Worst Case Complexity:
         """
-        raise NotImplementedError
+        NumPlayers = 0
+        for i in range(players.__len__()):
+            self.players.append(players[i])
+            NumPlayers += 1
+
+        GameCards = self.generate_cards()   
+        cardIndex = 0
+        
+        for _ in range(Constants.NUM_CARDS_AT_INIT):
+            for _ in range(NumPlayers):
+                playerhand = self.players.serve()
+                playerhand.add_card(GameCards[cardIndex])
+                self.players.append(playerhand)
+                cardIndex += 1
+
+        while cardIndex < GameCards.__len__():
+            self.draw_pile.push(GameCards.__getitem__(cardIndex))
+            cardIndex += 1
+
+        FirstCard = self.draw_pile.pop()
+        self.discard_pile.append(FirstCard)
+
+        while FirstCard.label in {CardLabel.SKIP, CardLabel.REVERSE, CardLabel.DRAW_TWO, CardLabel.CRAZY, CardLabel.DRAW_FOUR}:
+            FirstCard = self.draw_pile.pop()
+            self.discard_pile.append(FirstCard)
+
+        self.current_color = FirstCard.color
+        self.current_label = FirstCard.label
 
     def crazy_play(self, card: Card) -> None:
         """

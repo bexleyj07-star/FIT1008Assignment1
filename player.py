@@ -1,3 +1,4 @@
+from typing import Any
 from card import Card
 from constants import Constants
 from data_structures.array_sorted_list import ArraySortedList
@@ -24,7 +25,7 @@ class Player:
         """
         self.name = name 
         self.position = position
-        self.hand = ArraySortedList()
+        self.hand = ArraySortedList(Constants.NUM_CARDS_AT_INIT)
 
     def add_card(self, card: Card) -> None:
         """
@@ -93,3 +94,10 @@ class Player:
         """
         item = self.hand.__getitem__(index)
         return item
+    
+    def __setCard__(self, index: int, item: Card) -> None:          
+            self.hand.__setitem__(index,item)
+        
+
+    def __str__(self) -> str:
+        return f'Name: {self.name}, Position: {self.name}, Hand: {self.hand}'

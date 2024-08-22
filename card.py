@@ -52,5 +52,16 @@ class Card:
         self.color = color
         self.label = label 
     
+    def __lt__(self, Card2: 'Card') -> bool:
+        if self.color == Card2.color:
+            return self.label < Card2.label
+        return self.color < Card2.color
+
+    def __le__(self, Card2: 'Card') -> bool:
+        return self < Card2 or self == Card2
+
+    def __eq__(self, Card2: 'Card') -> bool:  
+        return self.color == Card2.color and self.label == Card2.label
+
     def __str__(self) -> str:
         return f'{self.color},{self.label}'
