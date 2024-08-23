@@ -23,15 +23,15 @@ class Game:
             None
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(n + m + k) where n is the length of the RArray made with the queue (for players), m is the length of the RArray made with the stack and k is the length of the RArray made with the queue (for discard pile) as each line initliases a seperare refferential array, which will always have the complexity O(length of Array), meaning everytime the game is intilialised, it will iterate through each of them, making the best case time complexity O(n + m + k). (taking the constants at intialisation as a variables not constants).
+            Worst Case Complexity: O(n + m + k) as stated above since this will have the same best and worst case scenario, the time complexities will be the same.
         """
-        self.players = CircularQueue(Constants.MAX_PLAYERS)
-        self.draw_pile = ArrayStack(Constants.DECK_SIZE)
-        self.discard_pile = CircularQueue(Constants.DECK_SIZE)
-        self.current_player = None
-        self.current_color = None
-        self.current_label = None
+        self.players = CircularQueue(Constants.MAX_PLAYERS) #O(n) - n = length of attached refferential array
+        self.draw_pile = ArrayStack(Constants.DECK_SIZE) #O(m) - m = length of attached refferential array
+        self.discard_pile = CircularQueue(Constants.DECK_SIZE) #O(k) - k = length of attached refferential array
+        self.current_player = None #O(1)
+        self.current_color = None #O(1)
+        self.current_label = None #O(1)
 
     def generate_cards(self) -> ArrayR[Card]:
         """
@@ -91,37 +91,37 @@ class Game:
             None
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(n + m + kn), where n is the length of the player array, m is the number of cards in a deck and k the is number of cards at intitialisation of a game; a breakdown of why this is the case can be seen below
+            Worst Case Complexity: O(n + m + kn(l + p)), where n is the length of the player array, m is the number of cards in a deck, k the is number of cards at intitialisation of a game, l is the length of the array attribute for the list data structure and p is the length attribute of the sorted list data structure; a breakdown of why this is the case can be seen below
         """
-        NumPlayers = 0
-        for i in range(players.__len__()):
-            self.players.append(players[i])
-            NumPlayers += 1
+        NumPlayers = 0 #O(1) - assignment
+        for i in range(players.__len__()): #O(n) n = length of the player array, iterates through the length of the player arrays length
+            self.players.append(players[i]) #O(1) - only comparison, mathmatical and assignment operations
+            NumPlayers += 1 #O(1) - addition operation
 
-        GameCards = self.generate_cards()   
-        cardIndex = 0
+        GameCards = self.generate_cards() #O(m) m = the number of cards in a deck
+        cardIndex = 0 #O(1) - assignment
         
-        for _ in range(Constants.NUM_CARDS_AT_INIT):
-            for _ in range(NumPlayers):
-                playerhand = self.players.serve()
-                playerhand.add_card(GameCards[cardIndex])
-                self.players.append(playerhand)
-                cardIndex += 1
+        for _ in range(Constants.NUM_CARDS_AT_INIT): #O(k) k = number of cards at intitialisation of a game, iterates through the length of the number of cards
+            for _ in range(NumPlayers): #O(n) n = length of the player array (held by variable for convinience sake), iterates through the length of the player arrays length
+                playerhand = self.players.serve() #O(1) - only comparison, mathmatical and assignment operations
+                playerhand.add_card(GameCards[cardIndex]) #O(1) or O(l + p) where l is the length of the array attribute for the list data structure and p is the length attribute of the sorted list data structure (dependent on where card being added into hand) - all due to the add_card function (see that page for breakdown of complexity of that function, redundent to repeat)
+                self.players.append(playerhand) #O(1) - only comparison, mathmatical and assignment operations
+                cardIndex += 1 #O(1) - assignment
 
-        while cardIndex < GameCards.__len__():
-            self.draw_pile.push(GameCards.__getitem__(cardIndex))
-            cardIndex += 1
+        while cardIndex < GameCards.__len__(): #O(1) - comparison and a return statment (within __len__() function)
+            self.draw_pile.push(GameCards.__getitem__(cardIndex)) #O(1) - both functions only use comparison, mathmatical and return operations
+            cardIndex += 1 #O(1) - assignment
 
-        FirstCard = self.draw_pile.pop()
-        self.discard_pile.append(FirstCard)
+        FirstCard = self.draw_pile.pop() #O(1) - the function only uses comparison, mathmatical and return operations
+        self.discard_pile.append(FirstCard) #O(1) - the function only uses comparison, mathmatical and return operations
 
-        while FirstCard.label in {CardLabel.SKIP, CardLabel.REVERSE, CardLabel.DRAW_TWO, CardLabel.CRAZY, CardLabel.DRAW_FOUR}:
-            FirstCard = self.draw_pile.pop()
-            self.discard_pile.append(FirstCard)
+        while FirstCard.label in {CardLabel.SKIP, CardLabel.REVERSE, CardLabel.DRAW_TWO, CardLabel.CRAZY, CardLabel.DRAW_FOUR}: #O(1) - performing a comparison only
+            FirstCard = self.draw_pile.pop() #O(1) - the function only uses comparison, mathmatical and return operations
+            self.discard_pile.append(FirstCard) #O(1) - the function only uses comparison, mathmatical and return operations
 
-        self.current_color = FirstCard.color
-        self.current_label = FirstCard.label
+        self.current_color = FirstCard.color #O(1) - assignment
+        self.current_label = FirstCard.label #O(1) - assignment
 
     def crazy_play(self, card: Card) -> None:
         """
@@ -134,14 +134,14 @@ class Game:
             None
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1) the best and worst case complexities of this function is wholly reliant on the best and worst case complexities of the draw card function as every other action within the function has a complexity of constant, meaning the best and worst case complexities of this function should mirror that of the draw_card function, which for the best case is constant for the reasons stated in the draw_card documentation.
+            Worst Case Complexity: O(n + m) (where n is the length of the array attribute for the list data structure and m is the length attribute of the sorted list data structure), as stated above, the complexities of this function mimic that of the draw_card function as such the worst case complexity of this function is O(n + m) (defined at start), for the reasons stated in the draw_card documentation.
         """
-        randomcolor = CardColor(RandomGen.randint(0,3))
-        self.current_color = randomcolor
-        if card.label == CardLabel.DRAW_FOUR:
-            for _ in range(4):
-                self.draw_card(self.next_player(),False)
+        randomcolor = CardColor(RandomGen.randint(0,3)) #O(1)
+        self.current_color = randomcolor #O(1)
+        if card.label == CardLabel.DRAW_FOUR: #O(1)
+            for _ in range(4): #O(1)
+                self.draw_card(self.next_player(),False) #Next player = O(1), draw_card = O(1) best case, O(n + m) (n is the length of the array attribute for the list data structure and m is the length attribute of the sorted list data structure) worst case
 
     def play_reverse(self) -> None:
         """
@@ -154,14 +154,14 @@ class Game:
             None
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(n) where n is the length of the player queue attribute, this function uses the serve, append, push and pop functions, however all of these are constant functions. Additionally however it iterates through the length of the player queue twice to use the aforementioned functions, meaning the overall complexity will be O(length of the queue) in the best and worst case since it will do the exact same steps no matter how many times it is ran.
+            Worst Case Complexity: O(n) where n is the length of the player queue attribute, as stated above this function has the same best and worst case complexity as it runs the same steps every single time.
         """
-        reversestack = ArrayStack(Constants.MAX_PLAYERS)
-        for _ in range(self.players.__len__()):
-            reversestack.push(self.players.serve())
-        for _ in range(reversestack.__len__()):
-            self.players.append(reversestack.pop())
+        reversestack = ArrayStack(Constants.MAX_PLAYERS) #O(1)
+        for _ in range(self.players.__len__()): #O(n) - n = length of player queue attribute
+            reversestack.push(self.players.serve()) #O(1)
+        for _ in range(reversestack.__len__()): #O(n) - n = length of player queue attribute
+            self.players.append(reversestack.pop()) #O(1)
 
     def play_skip(self) -> None:
         """
@@ -174,11 +174,11 @@ class Game:
             None
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1) this function runs both the serve and append functions for the queue and both functions are constant complexities as every action in both is either an assignment, calculation or comparison, which are all constant actions, making the overall complexity in the best case constant.
+            Worst Case Complexity: O(1) this function will run the exact same in the worst case as it would the best case, hence for the same justification, the worst case time complexity is also constant.
         """
-        tempholder = self.players.serve()
-        self.players.append(tempholder)
+        tempholder = self.players.serve() #O(1)
+        self.players.append(tempholder) #O(1) 
 
     def draw_card(self, player: Player, playing: bool) -> Card | None:
         """
@@ -192,16 +192,16 @@ class Game:
             Card - When drawing a playable card, other return None
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1) the bestcase scnario would occur when a person is able to play when drawing a card and draws a card that they can place down, because the only functions that would get run within this function would be pop, which is constant, followed by a return and a few comparisons which are also constant, making the best case time complexity for this function to be constant overall.
+            Worst Case Complexity: O(n + m) (where n is the length of the array attribute for the list data structure and m is the length attribute of the sorted list data structure), the worst case scenario would occur when the player draws a card and is unable to play it meaning it will have to be added to their hand, calling the add function. Again in the worst case this would also occur when the list data structure storing the cards is already full, requring the resize function to be called which has a time complexity of O(n + m) where n is the length of the array attribute for the list data structure and m is the length attribute of the sorted list data structure as for n, it creates a refferential array, which as stated in previously, when initalised has a time complexity of O(length of array) in best and worst case scenarios. Additionally a for loop is run which iterates for the length of the length attribute of the data structure, making the resize function O(n + m) for worst case. Additionally the binary search that also runs in the _index_to_add function is also run, but it's worst case complexity would be O(logk) where k is the length of the list data structure, but since the complexity of the resize function trumps this, the overall time complexity for this function in the worst case scenario is O(n + m) (defined at start).
         """
-        drawedcard = self.draw_pile.pop()
-        if playing == True:
-            if drawedcard.color == self.current_color or drawedcard.color == {CardColor.CRAZY}:
-                return drawedcard
+        drawedcard = self.draw_pile.pop() #O(1)
+        if playing == True: #O(1)
+            if drawedcard.color == self.current_color or drawedcard.color == {CardColor.CRAZY}: #O(1)
+                return drawedcard #O(1)
         else:
-            player.add_card(drawedcard)
-            return None
+            player.add_card(drawedcard) #O(n + m) (n is the length of the array attribute for the list data structure and m is the length attribute of the sorted list data structure) or #O(1) depending on the card being added
+            return None #O(1)
 
     def next_player(self) -> Player:
         """
@@ -214,12 +214,12 @@ class Game:
             Player: The next player
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: O(1), This function will always call the peek function which merely checks if the queue is full, which has comnstant complexity, then uses a series of assigments to return the item at the start of the queue, meaning it will run the same for the same amount of time, every time regardless of best or worst case, making the best case time complexity constant.
+            Worst Case Complexity: O(1), As stated above this function will run the same amount regardless of best or worst case making its worst case complexity also constant for the same reasoning.
         """
         
-        nextplayer = self.players.peek()
-        return nextplayer
+        nextplayer = self.players.peek() #O(1)
+        return nextplayer #O(1)
 
     def play_game(self) -> Player:
         """
@@ -232,8 +232,8 @@ class Game:
             Player: The winner of the game
 
         Complexity:
-            Best Case Complexity:
-            Worst Case Complexity:
+            Best Case Complexity: N/A (stated in brief that this is not needed)
+            Worst Case Complexity: N/A (stated in brief that this is not needed)
         """
         raise NotImplementedError
 
