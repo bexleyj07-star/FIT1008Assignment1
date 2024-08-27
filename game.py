@@ -235,7 +235,84 @@ class Game:
             Best Case Complexity: N/A (stated in brief that this is not needed)
             Worst Case Complexity: N/A (stated in brief that this is not needed)
         """
-        raise NotImplementedError
+        while True:
+            self.current_player = self.players.serve()
+            canplaycard = False
+
+            for i in range(self.current_player.__len__()):
+                cardholder = self.current_player.__getitem__(i)
+                if cardholder.color == self.current_color or cardholder.label == self.current_label or cardholder.color == CardColor.CRAZY:
+                    playablecard = self.current_player.play_card(i)
+                    self.discard_pile.append(playablecard)
+                    self.current_color = playablecard.color
+                    self.current_label = playablecard.label
+                    canplaycard = True
+                    break
+            
+            if canplaycard == True:
+                if playablecard.label == CardLabel.REVERSE:
+                    self.play_reverse()
+                if playablecard.label == CardLabel.SKIP:
+                    self.play_skip()
+                if playablecard.label == CardLabel.DRAW_TWO:
+                    for _ in range(2):
+                        self.draw_card(self.next_player(),False)
+                    self.play_skip()
+                if playablecard.label == CardLabel.CRAZY:
+                    self.crazy_play(playablecard)
+                if playablecard.label == CardLabel.DRAW_FOUR:
+                    self.crazy_play(playablecard)
+                    self.play_skip()
+            
+            if canplaycard == False:
+                drawncard = self.draw_card(self.current_player,True)
+                if drawncard is None:
+                    pass
+                else:
+                    self.current_color = drawncard.color
+                    self.current_label = drawncard.label
+
+                    if drawncard.label == CardLabel.REVERSE:
+                        self.play_reverse()
+                    elif drawncard.label == CardLabel.SKIP:
+                        self.play_skip()
+                    elif drawncard.label == CardLabel.DRAW_TWO:
+                        for _ in range(2):
+                            self.draw_card(self.next_player(),False)
+                        self.play_skip()
+                    elif drawncard.label == CardLabel.CRAZY:
+                        self.crazy_play(drawncard)
+                    elif drawncard.label == CardLabel.DRAW_FOUR:
+                        self.crazy_play(drawncard)
+                        self.play_skip()
+            
+            if self.draw_pile.is_empty() == True:
+                topcard = self.discard_pile.serve()
+                temp_array = ArraySortedList(self.discard_pile.__len__())
+
+                for i in range(self.discard_pile.__len__()):
+                    temp_array.add(self.discard_pile.serve())
+                
+                random_temp_array = RandomGen.random_shuffle(temp_array)
+
+                for i in range(random_temp_array):
+                    self.draw_pile.push(random_temp_array.__getitem__(i))
+
+                self.discard_pile.append(topcard)
+
+                while topcard.label in {CardLabel.SKIP, CardLabel.REVERSE, CardLabel.DRAW_TWO, CardLabel.CRAZY, CardLabel.DRAW_FOUR}:
+                    topcard = self.draw_pile.pop()
+                    self.discard_pile.append(topcard)
+
+                self.current_color = topcard.color
+                self.current_label = topcard.label
+
+            if self.current_player.__len__() == 0:
+                return self.current_player
+            
+            self.players.append(self.current_player)
+            
+        
 
 
 def test_case():
